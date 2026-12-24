@@ -1,6 +1,11 @@
 name: Build Windows Device Notice Installer
 on:
   workflow_dispatch:
+  push:
+    branches: [feat/windows-subscription-device-2.6.0]
+    paths:
+      - '.github/workflows/build-debug.yaml'
+      - 'windows-device-notice/**'
 permissions:
   contents: read
 jobs:
@@ -13,26 +18,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: clash-verge-rev/clash-verge-rev
-          ref: c83f7ad529c7c9cb3d2d54a0955ef8c1b22a411b
+          ref: a5f58a7f5a95eb59cba5e6b7bbe3bb858185c8fd
           path: verge
       - name: Apply subscription customization
         run: python customization/windows-device-notice/prepare.py verge
       - uses: dtolnay/rust-toolchain@stable
         with:
-          toolchain: '1.99.1'
+          toolchain: '1.100.1'
           targets: x86_64-pc-windows-msvc
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: verge -> target
       - name: Verify device identity and subscription parameters
         working-directory: customization/windows-device-notice/tests
-        run: cargo +1.99.1 test -- --nocapture
+        run: cargo +1.100.1 test -- --nocapture
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - uses: pnpm/action-setup@v4
         with:
-          version: '12.16.1'
+          version: '12.29.0'
       - name: Install dependencies and prepare Windows resources
         working-directory: verge
         run: |
